@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Million Bots - Test Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .status-value.connected {
+            color: #10b981;
+        }
+
+        .status-value.disconnected {
+            color: #ef4444;
+        }
+
+        .signals-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .signals-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .signals-header h2 {
+            color: #333;
+        }
+
+        .clear-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .clear-btn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .signal-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .signal-card.call {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .signal-card.put {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .signal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .signal-direction {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .signal-confidence {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .signal-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .signal-detail {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .signal-detail-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .signal-detail-value {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .no-signals {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-signals-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .config-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .config-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .config-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        .connect-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .connect-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .connect-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .timestamp {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Million Bots</h1>
+            <p class="subtitle">Test Dashboard - Supabase Realtime Listener</p>
+        </div>
+
+        <div class="config-section">
+            <h3>⚙️ Configuração Supabase</h3>
+            <input type="text" id="supabaseUrl" class="config-input"
+                placeholder="Supabase URL (https://xxx.supabase.co)">
+            <input type="text" id="supabaseKey" class="config-input" placeholder="Supabase Anon Key">
+            <button id="connectBtn" class="connect-btn">Conectar ao Supabase</button>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">Status</div>
+                <div id="connectionStatus" class="status-value disconnected">Desconectado</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">Sinais Recebidos</div>
+                <div id="signalCount" class="status-value">0</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">Último Sinal</div>
+                <div id="lastSignalTime" class="status-value">-</div>
+            </div>
+        </div>
+
+        <div class="signals-container">
+            <div class="signals-header">
+                <h2>📡 Sinais em Tempo Real</h2>
+                <button class="clear-btn" onclick="clearSignals()">Limpar</button>
+            </div>
+            <div id="signalsList">
+                <div class="no-signals">
+                    <div class="no-signals-icon">📭</div>
+                    <p>Aguardando sinais do VPS Python...</p>
+                    <p style="margin-top: 10px; font-size: 0.9em;">Configure o Supabase acima e clique em "Conectar"</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let supabaseClient = null;
+        let signalCount = 0;
+        let subscription = null;
+
+        // Tentar carregar configuração do localStorage
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUrl = localStorage.getItem('supabaseUrl');
+            const savedKey = localStorage.getItem('supabaseKey');
+
+            if (savedUrl) document.getElementById('supabaseUrl').value = savedUrl;
+            if (savedKey) document.getElementById('supabaseKey').value = savedKey;
+
+            // Auto-conectar se tiver configuração salva
+            if (savedUrl && savedKey) {
+                // Pequeno delay para garantir que script carregou
+                setTimeout(connectToSupabase, 500);
+            }
+        });
+
+        document.getElementById('connectBtn').addEventListener('click', connectToSupabase);
+
+        async function connectToSupabase() {
+            const url = document.getElementById('supabaseUrl').value.trim();
+            const key = document.getElementById('supabaseKey').value.trim();
+
+            if (!url || !key) {
+                alert('Por favor, preencha URL e Anon Key do Supabase');
+                return;
+            }
+
+            // Salvar no localStorage
+            localStorage.setItem('supabaseUrl', url);
+            localStorage.setItem('supabaseKey', key);
+
+            try {
+                // Verificar se biblioteca carregou
+                if (!window.supabase) {
+                    throw new Error("Biblioteca Supabase ainda não carregou");
+                }
+
+                // Criar cliente Supabase (usando window.supabase para acessar a lib)
+                // Usando variável supabaseClient para não conflitar com a lib
+                supabaseClient = window.supabase.createClient(url, key);
+
+                // Desinscrever subscription anterior se existir
+                if (subscription) {
+                    await supabaseClient.removeChannel(subscription);
+                }
+
+                // Subscrever à tabela active_signals
+                subscription = supabaseClient
+                    .channel('active_signals_channel')
+                    .on('postgres_changes',
+                        { event: 'INSERT', schema: 'public', table: 'active_signals' },
+                        handleNewSignal
+                    )
+                    .subscribe((status) => {
+                        console.log('Subscription status:', status);
+                        if (status === 'SUBSCRIBED') {
+                            updateConnectionStatus(true);
+                        }
+                    });
+
+                // Buscar sinais existentes
+                const { data, error } = await supabaseClient
+                    .from('active_signals')
+                    .select('*')
+                    .order('created_at', { ascending: false })
+                    .limit(10);
+
+                if (error) {
+                    console.error('Erro ao buscar sinais:', error);
+                } else if (data && data.length > 0) {
+                    data.reverse().forEach(signal => displaySignal(signal));
+                }
+
+            } catch (error) {
+                console.error('Erro ao conectar:', error);
+                alert('Erro ao conectar ao Supabase: ' + error.message);
+                updateConnectionStatus(false);
+            }
+        }
+
+        function handleNewSignal(payload) {
+            console.log('Novo sinal recebido:', payload);
+            displaySignal(payload.new);
+        }
+
+        function displaySignal(signal) {
+            const signalsList = document.getElementById('signalsList');
+
+            // Remover mensagem "sem sinais" se existir
+            const noSignals = signalsList.querySelector('.no-signals');
+            if (noSignals) {
+                noSignals.remove();
+            }
+
+            // Criar card do sinal
+            const card = document.createElement('div');
+            card.className = `signal-card ${signal.direction.toLowerCase()}`;
+
+            const timestamp = new Date(signal.created_at).toLocaleString('pt-BR');
+
+            card.innerHTML = `
+                <div class="signal-header">
+                    <div class="signal-direction">${signal.direction === 'CALL' ? '📈' : '📉'} ${signal.direction}</div>
+                    <div class="signal-confidence">Conf: ${signal.confidence}%</div>
+                </div>
+                <div class="signal-details">
+                    <div class="signal-detail">
+                        <div class="signal-detail-label">Ativo</div>
+                        <div class="signal-detail-value">${signal.asset}</div>
+                    </div>
+                    <div class="signal-detail">
+                        <div class="signal-detail-label">Estratégia</div>
+                        <div class="signal-detail-value">${formatStrategy(signal.strategy)}</div>
+                    </div>
+                    <div class="signal-detail">
+                        <div class="signal-detail-label">Regime</div>
+                        <div class="signal-detail-value">${signal.regime}</div>
+                    </div>
+                    <div class="signal-detail">
+                        <div class="signal-detail-label">Allocation</div>
+                        <div class="signal-detail-value">${signal.allocation}%</div>
+                    </div>
+                    <div class="signal-detail">
+                        <div class="signal-detail-label">Expiry</div>
+                        <div class="signal-detail-value">${signal.expiry_seconds}s</div>
+                    </div>
+                </div>
+                <div class="timestamp">⏰ ${timestamp}</div>
+            `;
+
+            // Adicionar no topo da lista
+            signalsList.insertBefore(card, signalsList.firstChild);
+
+            // Atualizar contadores
+            signalCount++;
+            document.getElementById('signalCount').textContent = signalCount;
+            document.getElementById('lastSignalTime').textContent = new Date().toLocaleTimeString('pt-BR');
+
+            // Limitar a 20 sinais na tela
+            const cards = signalsList.querySelectorAll('.signal-card');
+            if (cards.length > 20) {
+                cards[cards.length - 1].remove();
+            }
+
+            // Tocar som (opcional)
+            playNotificationSound();
+        }
+
+        function formatStrategy(strategy) {
+            const names = {
+                'grind_master': 'Grind Master',
+                'momentum_rider': 'Momentum Rider',
+                'spike_scalper': 'Spike Scalper',
+                'breakout_hunter': 'Breakout Hunter'
+            };
+            return names[strategy] || strategy;
+        }
+
+        function updateConnectionStatus(connected) {
+            const statusEl = document.getElementById('connectionStatus');
+            const btnEl = document.getElementById('connectBtn');
+
+            if (connected) {
+                statusEl.textContent = 'Conectado';
+                statusEl.className = 'status-value connected';
+                btnEl.textContent = 'Reconectar';
+                btnEl.disabled = false;
+            } else {
+                statusEl.textContent = 'Desconectado';
+                statusEl.className = 'status-value disconnected';
+                btnEl.textContent = 'Conectar ao Supabase';
+                btnEl.disabled = false;
+            }
+        }
+
+        function clearSignals() {
+            const signalsList = document.getElementById('signalsList');
+            signalsList.innerHTML = `
+                <div class="no-signals">
+                    <div class="no-signals-icon">📭</div>
+                    <p>Sinais limpos. Aguardando novos sinais...</p>
+                </div>
+            `;
+            signalCount = 0;
+            document.getElementById('signalCount').textContent = '0';
+        }
+
+        function playNotificationSound() {
+            // Criar beep simples usando Web Audio API
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+    </script>
+</body>
+
+</html>

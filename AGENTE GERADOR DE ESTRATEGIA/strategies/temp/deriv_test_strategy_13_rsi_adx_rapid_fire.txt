@@ -1,0 +1,19 @@
+✅ Conectado à Deriv API - Account: VRTC15210831
+📊 Subscrito a ticks de 1HZ100V
+
+============================================================
+🧪 TESTE AO VIVO - DERIV
+============================================================
+📈 Carregados 100 candles históricos
+
+🔍 Executando RSI-ADX Rapid Fire...
+   ⚪ Nenhum sinal gerado (condições não atendidas)
+
+⏱️ Monitorando por 5 minutos...
+
+✅ Teste concluído - 301 ticks processados
+📊 Total de sinais gerados: 0
+
+============================================================
+SINAIS GERADOS:
+[]

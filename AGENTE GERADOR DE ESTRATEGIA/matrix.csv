@@ -1,0 +1,46 @@
+ID,Nome,Categoria,Freq/h,WR Est.,Tier,Regime,Asset
+1,Bollinger Mean Reversion,Mean Reversion,3,72,1,Ranging,V75
+2,RSI Extreme Reversal,Reversal,3,70,1,Universal,V100
+3,EMA Trend Ride,Trend Following,2,68,1,Trending,Crash1000
+4,Double Top Sniper,Reversal,2,71,1,Universal,Boom1000
+5,Keltner Channel Breakout,Volatility,4,69,1,Volatile,V75
+6,MACD Zero Cross,Trend Following,3,68,1,Trending,Step Index
+7,Stochastic Oversold Scalp,Mean Reversion,4,70,1,Ranging,V25
+8,SAR Momentum Scalp,Scalping,6,66,1,Trending,V75
+9,Fast RSI Bounce,Scalping,7,65,1,Ranging,V100
+10,EMA Micro Trend,Scalping,6,67,1,Trending,V50
+11,Bollinger Squeeze Scalp,Scalping,8,64,1,Volatile,V75
+12,Stoch Fast Cross,Scalping,7,65,1,Universal,Crash1000
+13,RSI-ADX Rapid Fire,Scalping,5,68,1,Trending,Boom1000
+14,Keltner Scalp Pro,Scalping,6,66,1,Volatile,V25
+15,MACD Histogram Flash,Scalping,8,64,1,Universal,Step Index
+16,Turbo RSI Scalper,High Frequency,9,63,2,Universal,V75
+17,Bollinger Speed Runner,High Frequency,10,62,2,Volatile,V100
+18,CCI Rapid Momentum,High Frequency,9,63,2,Universal,V50
+19,Williams Turbo R,High Frequency,10,61,2,Ranging,Crash1000
+20,MFI Speed Flow,High Frequency,11,60,2,Universal,Boom1000
+21,Donchian Fast Break,High Frequency,9,62,2,Breakout,V25
+22,Vortex Speed Trend,High Frequency,10,61,2,Trending,Step Index
+23,Trix Turbo,High Frequency,12,60,2,Universal,V10
+24,Elder Rapid Fire,High Frequency,11,61,2,Volatile,V75
+25,ATR Speed Trail,High Frequency,10,62,2,Trending,V100
+26,Ultra Engulfing Sniper,Ultra Frequency,14,59,2,Universal,V75
+27,Inside Bar Burst,Ultra Frequency,13,60,2,Breakout,V100
+28,Momentum Blitz,Ultra Frequency,15,58,2,Universal,V50
+29,StochRSI Turbo,Ultra Frequency,14,59,2,Ranging,Crash1000
+30,Force Spike Hunter,Ultra Frequency,16,57,2,Volatile,Boom1000
+31,Gator Speed Run,Ultra Frequency,13,60,2,Trending,V25
+32,DeMarker Flash,Ultra Frequency,15,58,2,Universal,Step Index
+33,Coppock Rapid Fire,Ultra Frequency,14,59,2,Trending,V10
+34,Hyper Scalper V1,Turbo,18,57,3,Universal,V75
+35,Tick Blaster,Turbo,20,56,3,Volatile,V100
+36,RSI Machine Gun,Turbo,22,55,3,Universal,V10
+37,Breakout Blitz Pro,Turbo,19,57,3,Volatile,V50
+38,Micro Cycle Turbo,Turbo,20,56,3,Trending,Crash1000
+39,Reversal Gatling,Turbo,22,55,3,Universal,Boom1000
+40,MACD Turbo Impulse,Turbo,18,57,3,Trending,V25
+41,Fast Stoch Blaster,Turbo,24,55,3,Ranging,V75
+42,Momentum Machine,Turbo,20,56,3,Universal,V100
+43,Wick Fill Turbo,Turbo,18,57,3,Universal,Step Index
+44,Gap Scalp Extreme,Turbo,22,55,3,Volatile,V50
+45,Noisefader Turbo,Turbo,25,55,3,Ranging,V10

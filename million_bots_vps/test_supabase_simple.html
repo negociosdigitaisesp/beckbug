@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Supabase - Simples</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body style="font-family: Arial; padding: 40px; background: #f5f5f5;">
+    <div
+        style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <h1>🧪 Teste Supabase - Simples</h1>
+
+        <div style="margin: 20px 0;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">URL:</label>
+            <input type="text" id="url" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;"
+                value="https://xwclmxjeombwabfdvyij.supabase.co">
+        </div>
+
+        <div style="margin: 20px 0;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Anon Key:</label>
+            <input type="text" id="key" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;"
+                placeholder="Cole a anon key aqui">
+        </div>
+
+        <button onclick="testar()"
+            style="width: 100%; padding: 15px; background: #10b981; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; font-weight: bold;">
+            Testar Conexão
+        </button>
+
+        <div id="resultado" style="margin-top: 20px; padding: 15px; border-radius: 5px; display: none;"></div>
+
+        <div id="logs"
+            style="margin-top: 20px; background: #f9f9f9; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto;">
+        </div>
+    </div>
+
+    <script>
+        const logs = document.getElementById('logs');
+
+        function log(msg, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? '#ef4444' : type === 'success' ? '#10b981' : '#666';
+            logs.innerHTML += `<div style="color: ${color}; margin: 5px 0;">[${timestamp}] ${msg}</div>`;
+            logs.scrollTop = logs.scrollHeight;
+            console.log(msg);
+        }
+
+        async function testar() {
+            const url = document.getElementById('url').value.trim();
+            const key = document.getElementById('key').value.trim();
+            const resultado = document.getElementById('resultado');
+
+            logs.innerHTML = '';
+            resultado.style.display = 'none';
+
+            if (!url || !key) {
+                resultado.innerHTML = '❌ Preencha URL e Key!';
+                resultado.style.background = '#fee';
+                resultado.style.color = '#c00';
+                resultado.style.display = 'block';
+                return;
+            }
+
+            log('🔗 Conectando ao Supabase...');
+            log(`URL: ${url}`);
+            log(`Key: ${key.substring(0, 20)}...`);
+
+            try {
+                // Criar cliente
+                const supabase = window.supabase.createClient(url, key);
+                log('✅ Cliente criado', 'success');
+
+                // Testar query simples
+                log('📊 Testando query na tabela active_signals...');
+                const { data, error, count } = await supabase
+                    .from('active_signals')
+                    .select('*', { count: 'exact' })
+                    .limit(5);
+
+                if (error) {
+                    log(`❌ Erro na query: ${error.message}`, 'error');
+                    log(`Código: ${error.code}`, 'error');
+                    log(`Detalhes: ${JSON.stringify(error.details)}`, 'error');
+
+                    resultado.innerHTML = `❌ Erro: ${error.message}`;
+                    resultado.style.background = '#fee';
+                    resultado.style.color = '#c00';
+                    resultado.style.display = 'block';
+                    return;
+                }
+
+                log(`✅ Query bem-sucedida!`, 'success');
+                log(`Total de sinais: ${count}`, 'success');
+                log(`Sinais retornados: ${data.length}`, 'success');
+
+                if (data.length > 0) {
+                    log('📋 Dados:', 'success');
+                    data.forEach((signal, i) => {
+                        log(`  ${i + 1}. ${signal.asset} ${signal.direction} - Conf: ${signal.confidence}%`, 'success');
+                    });
+                }
+
+                // Testar Realtime
+                log('📡 Testando Realtime subscription...');
+                const channel = supabase
+                    .channel('test_channel')
+                    .on('postgres_changes',
+                        { event: 'INSERT', schema: 'public', table: 'active_signals' },
+                        (payload) => {
+                            log(`🔔 SINAL RECEBIDO VIA REALTIME!`, 'success');
+                            log(`   ${payload.new.asset} ${payload.new.direction} - Conf: ${payload.new.confidence}%`, 'success');
+                        }
+                    )
+                    .subscribe((status) => {
+                        log(`Realtime status: ${status}`, status === 'SUBSCRIBED' ? 'success' : 'info');
+                    });
+
+                resultado.innerHTML = `✅ CONEXÃO OK! ${count} sinais na tabela. Realtime ativo!`;
+                resultado.style.background = '#d1fae5';
+                resultado.style.color = '#065f46';
+                resultado.style.display = 'block';
+
+            } catch (e) {
+                log(`❌ Erro: ${e.message}`, 'error');
+                log(`Stack: ${e.stack}`, 'error');
+
+                resultado.innerHTML = `❌ Erro: ${e.message}`;
+                resultado.style.background = '#fee';
+                resultado.style.color = '#c00';
+                resultado.style.display = 'block';
+            }
+        }
+
+        // Auto-carregar do localStorage
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedKey = localStorage.getItem('supabaseKey');
+            if (savedKey) {
+                document.getElementById('key').value = savedKey;
+                log('🔑 Anon key carregada do localStorage');
+            }
+        });
+
+        // Salvar no localStorage quando testar
+        document.getElementById('key').addEventListener('change', (e) => {
+            localStorage.setItem('supabaseKey', e.target.value);
+        });
+    </script>
+</body>
+
+</html>

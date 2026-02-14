@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Secrets and environment
+.env
+.env.*
+
+# Logs
+*.log
+bot_output_v3.txt
+output.txt
+output_final.txt
+output_safe.txt
+deployment_test.log
+startup.log
+
+# Backups
+strategies_backup_*
+strategies_legacy_backup_*
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Project specific
+million_bots_vps/bot_output_v3.txt
+million_bots_vps/startup.log
+million_bots_vps/deployment_test.log
+million_bots_vps/output.txt
+million_bots_vps/*.log

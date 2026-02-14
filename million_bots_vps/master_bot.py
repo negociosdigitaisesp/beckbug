@@ -137,9 +137,32 @@ async def on_new_candle(asset, candle_data, is_history=False):
     monitor.check_results({asset: current_price})
 
     # 5. SHADOW MODE — Coletar sinais de TODAS as estratégias
-    all_signals = strategy_selector.get_all_signals(df)
-    
-    # 6. Processar cada sinal
+    raw_signals = strategy_selector.get_all_signals(df)
+    all_signals = []
+
+    # Filtrar e Enriquecer Sinais (Identity & Asset Guard)
+    for signal in raw_signals:
+        strat_key = signal.get('strategy')
+        strategy_instance = strategies.get(strat_key)
+        
+        if not strategy_instance:
+            continue
+
+        # 1. Trava de Ativo: Só processa se a estratégia for do ativo atual (ou Universal)
+        strat_asset = getattr(strategy_instance, 'asset', 'Universal')
+        if strat_asset != 'Universal' and strat_asset != asset:
+            # Ignorar sinal de estratégia de outro ativo
+            continue
+
+        # 2. Identidade: Garantir nome exato da classe/instância
+        signal['strategy'] = getattr(strategy_instance, 'name', strat_key)
+        
+        # 3. Ativo Explícito
+        signal['asset'] = asset
+        
+        all_signals.append(signal)
+
+    # 6. Processar cada sinal (Filtrado)
     for signal in all_signals:
         strat_name = signal['strategy']
         direction = signal['direction']
